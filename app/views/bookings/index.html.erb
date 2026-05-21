@@ -1,0 +1,16 @@
+<h1>Your Bookings</h1>
+
+<div>
+  <% @bookings.each do |booking| %>
+    <div class="card">
+      <h3><%= link_to booking.event.title, event_path(booking.event) rescue '#' %></h3>
+      <p>Reference: <%= booking.booking_reference %></p>
+      <p>Tickets: <%= booking.tickets_count %></p>
+      <p>Total: $<%= booking.total_price %></p>
+      <p>Status: <%= booking.status %></p>
+      <% if booking.status != 'cancelled' %>
+        <%= button_to 'Cancel', cancel_booking_path(booking), method: :patch, data: { confirm: 'Cancel booking?' } %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

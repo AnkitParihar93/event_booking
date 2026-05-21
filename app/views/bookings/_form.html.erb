@@ -1,0 +1,10 @@
+<%= form_with url: bookings_path, method: :post do %>
+  <%= hidden_field_tag :event_id, event.id %>
+  <div>
+    <label>Tickets</label>
+    <%= number_field_tag :tickets, 1, min: 1, max: event.available_seats %>
+  </div>
+  <div style="margin-top:8px;">
+    <%= submit_tag "Book now" %>
+  </div>
+<% end %>
