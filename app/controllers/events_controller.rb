@@ -1,16 +1,22 @@
 class EventsController < ApplicationController
+  
   def index
-    @events = Event.all.order(created_at: :desc)
-  end
+    if params[:latitude].present? && params[:longitude].present?
+      @events = Event.near(
+        [params[:latitude], params[:longitude]],
+        1000,
+        units: :km
+      ).page(params[:page]).per(6)
 
-  def show
-    @event = Event.find(params[:id])
-  end
+    elsif params[:location].present?
+      @events = Event.where("location ILIKE ?", "%#{params[:location]}%")
+                    .page(params[:page]).per(6)
 
-  def new
-    @event = Event.new
+    else
+      @events = Event.page(params[:page]).per(6)
+    end
   end
-
+  
   def create
     @event = Event.new(event_params)
 
@@ -19,6 +25,10 @@ class EventsController < ApplicationController
     else
       render :new
     end
+  end
+
+  def show
+    @event = Event.find(params[:id])
   end
 
   private

@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   get "/signup", to: "auth#signup"
   post "/signup", to: "auth#create_signup"
   delete "/logout", to: "auth#logout"
+  post '/payments/verify', to: 'payments#verify'
 
   resources :events do
     resources :bookings

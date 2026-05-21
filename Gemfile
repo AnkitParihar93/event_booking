@@ -55,4 +55,7 @@ group :development, :test do
   gem 'jbuilder'
   gem 'bullet'
   gem 'dotenv-rails'
+  gem 'razorpay'
+  gem 'kaminari'
+  gem 'geocoder'
 end

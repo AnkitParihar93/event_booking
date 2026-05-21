@@ -1,21 +1,44 @@
 class BookingsController < ApplicationController
   before_action :authorize_user!
 
-  def index
-    bookings = current_user.bookings.includes(:event)
-    render json: bookings.map { |booking| booking_response(booking) }
+ def index
+  @bookings = current_user.bookings
+                  .includes(:event)
+                  .order(created_at: :desc)
+                  .page(params[:page])
+                  .per(5)
+
   end
 
   def create
     event = Event.find(params[:event_id])
 
-    booking = Bookings::Create.new(
+    booking = Booking.create!(
       user: current_user,
       event: event,
-      tickets: params[:tickets].to_i
-    ).call
+      tickets_count: params[:tickets].to_i,
+      total_price: event.price * params[:tickets].to_i,
+      status: "pending"
+    )
 
-    redirect_to event_path(event), notice: "🎉 Booking Confirmed!"
+    Razorpay.setup(
+      ENV["RAZORPAY_KEY_ID"],
+      ENV["RAZORPAY_KEY_SECRET"]
+    )
+    payment = Razorpay::Order.create(
+      amount: (booking.total_price * 100).to_i,
+      currency: "INR",
+      receipt: booking.id.to_s
+    )
+
+    booking.update!(payment_id: payment.id)
+
+    render json: {
+      booking_id: booking.id,
+      razorpay_order_id: payment.id,
+      amount: booking.total_price,
+      key: ENV["RAZORPAY_KEY_ID"]
+    }
   end
 
   def destroy
